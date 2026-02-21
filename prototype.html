@@ -1,0 +1,364 @@
+﻿<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OHAくん Prototype (Phase0)</title>
+  <style>
+    :root {
+      --bg: #f7fbff;
+      --panel: #ffffff;
+      --ink: #16324f;
+      --muted: #5b7288;
+      --accent: #2f9e44;
+      --accent-weak: #d9f5df;
+      --meter-bg: #d8e3ef;
+      --meter-fill: #2f9e44;
+      --warn: #e67700;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: "Yu Gothic", "Meiryo", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 10%, #e9f5ff 0 18%, transparent 20%),
+        radial-gradient(circle at 85% 20%, #e6fff0 0 16%, transparent 18%),
+        linear-gradient(180deg, #f4fbff 0%, #eef7ff 100%);
+      padding: 20px;
+    }
+
+    .app {
+      width: min(760px, 100%);
+      background: var(--panel);
+      border: 2px solid #d8e6f4;
+      border-radius: 20px;
+      box-shadow: 0 16px 40px rgba(22, 50, 79, 0.12);
+      padding: 20px;
+      display: grid;
+      gap: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.2rem, 3vw, 1.7rem);
+      text-align: center;
+    }
+
+    .subtitle {
+      margin: 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .face-wrap {
+      display: grid;
+      place-items: center;
+      padding: 4px;
+    }
+
+    .face {
+      width: min(320px, 75vw);
+      aspect-ratio: 1;
+      border-radius: 20px;
+      background: #f6fbff;
+      border: 2px solid #d8e6f4;
+      transition: transform 180ms ease;
+    }
+
+    .face.happy {
+      transform: scale(1.03);
+    }
+
+    .bubble {
+      margin: 0;
+      text-align: center;
+      font-size: clamp(1.1rem, 2.6vw, 1.4rem);
+      font-weight: 700;
+      background: #f2f8ff;
+      border: 2px solid #d8e6f4;
+      border-radius: 999px;
+      padding: 10px 14px;
+    }
+
+    .meter-panel {
+      display: grid;
+      gap: 8px;
+    }
+
+    .meter-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.95rem;
+    }
+
+    .meter-track {
+      width: 100%;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--meter-bg);
+      overflow: hidden;
+      position: relative;
+      border: 1px solid #c4d6e8;
+    }
+
+    .meter-threshold {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 65%;
+      border-right: 3px dashed var(--warn);
+      pointer-events: none;
+      opacity: 0.7;
+    }
+
+    .meter-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #4dabf7, var(--meter-fill));
+      transition: width 80ms linear;
+    }
+
+    .status {
+      text-align: center;
+      font-weight: 700;
+      min-height: 1.4em;
+      color: var(--muted);
+    }
+
+    .status.success {
+      color: var(--accent);
+      animation: pop 250ms ease;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      appearance: none;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #startBtn {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    #stopBtn {
+      background: #e9eef4;
+      color: #2a445b;
+    }
+
+    .note {
+      margin: 0;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.98); }
+      65% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <main class="app" aria-label="OHAくんプロトタイプ">
+    <h1>OHAくん Prototype</h1>
+    <p class="subtitle">大きな声であいさつしてみよう</p>
+
+    <div class="face-wrap">
+      <svg id="face" class="face" viewBox="0 0 200 200" role="img" aria-label="OHAくんの顔">
+        <circle cx="100" cy="100" r="90" fill="#ffe8a3" stroke="#f5c85b" stroke-width="4" />
+        <circle cx="68" cy="86" r="9" fill="#263238" />
+        <circle cx="132" cy="86" r="9" fill="#263238" />
+        <path id="mouth" d="M 70 132 Q 100 120 130 132" stroke="#263238" stroke-width="6" fill="none" stroke-linecap="round" />
+        <circle id="blushL" cx="52" cy="112" r="9" fill="#ff8fab" opacity="0" />
+        <circle id="blushR" cx="148" cy="112" r="9" fill="#ff8fab" opacity="0" />
+      </svg>
+    </div>
+
+    <p class="bubble">「おはようございます！」</p>
+
+    <section class="meter-panel" aria-label="音量メーター">
+      <div class="meter-label">
+        <span>音量</span>
+        <span id="levelText">0%</span>
+      </div>
+      <div class="meter-track" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-describedby="thresholdText">
+        <div class="meter-threshold" aria-hidden="true"></div>
+        <div id="meterFill" class="meter-fill"></div>
+      </div>
+      <div id="thresholdText" class="note">しきい値: 65%（仮固定）</div>
+    </section>
+
+    <p id="status" class="status">「開始」ボタンを押してマイクを許可してください</p>
+
+    <div class="controls">
+      <button id="startBtn" type="button">開始</button>
+      <button id="stopBtn" type="button">停止</button>
+    </div>
+
+    <p class="note">録音データは保存しません。通信もしません。</p>
+  </main>
+
+  <script>
+    "use strict";
+
+    const THRESHOLD = 65; // 仮固定値
+    const HOLD_MS = 350;
+
+    const startBtn = document.getElementById("startBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const meterFill = document.getElementById("meterFill");
+    const levelText = document.getElementById("levelText");
+    const status = document.getElementById("status");
+    const face = document.getElementById("face");
+    const mouth = document.getElementById("mouth");
+    const blushL = document.getElementById("blushL");
+    const blushR = document.getElementById("blushR");
+
+    let audioContext = null;
+    let analyser = null;
+    let dataArray = null;
+    let mediaStream = null;
+    let sourceNode = null;
+    let rafId = null;
+    let happyUntil = 0;
+
+    function setHappy(isHappy) {
+      if (isHappy) {
+        face.classList.add("happy");
+        mouth.setAttribute("d", "M 64 122 Q 100 154 136 122");
+        blushL.setAttribute("opacity", "0.75");
+        blushR.setAttribute("opacity", "0.75");
+        status.textContent = "いいね！その声、届いたよ！";
+        status.classList.add("success");
+      } else {
+        face.classList.remove("happy");
+        mouth.setAttribute("d", "M 70 132 Q 100 120 130 132");
+        blushL.setAttribute("opacity", "0");
+        blushR.setAttribute("opacity", "0");
+        status.textContent = "もう一回、元気にあいさつしてみよう";
+        status.classList.remove("success");
+      }
+    }
+
+    function updateMeter(level) {
+      const value = Math.max(0, Math.min(100, Math.round(level)));
+      meterFill.style.width = value + "%";
+      levelText.textContent = value + "%";
+      const meterTrack = meterFill.parentElement;
+      meterTrack.setAttribute("aria-valuenow", String(value));
+    }
+
+    function rmsToPercent(rms) {
+      // 子どもの声量に反応しやすいよう、RMSを見やすいスケールに変換
+      return Math.min(100, (rms / 0.22) * 100);
+    }
+
+    function tick() {
+      analyser.getFloatTimeDomainData(dataArray);
+
+      let sum = 0;
+      for (let i = 0; i < dataArray.length; i += 1) {
+        const x = dataArray[i];
+        sum += x * x;
+      }
+
+      const rms = Math.sqrt(sum / dataArray.length);
+      const level = rmsToPercent(rms);
+      updateMeter(level);
+
+      const now = performance.now();
+      if (level >= THRESHOLD) {
+        happyUntil = now + HOLD_MS;
+      }
+      setHappy(now < happyUntil);
+
+      rafId = requestAnimationFrame(tick);
+    }
+
+    async function start() {
+      if (audioContext) {
+        status.textContent = "すでに動作中です";
+        return;
+      }
+
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          },
+          video: false
+        });
+
+        audioContext = new AudioContext();
+        analyser = audioContext.createAnalyser();
+        analyser.fftSize = 2048;
+        dataArray = new Float32Array(analyser.fftSize);
+
+        sourceNode = audioContext.createMediaStreamSource(mediaStream);
+        sourceNode.connect(analyser);
+
+        status.textContent = "マイク入力を取得中。元気にあいさつしてみよう";
+        rafId = requestAnimationFrame(tick);
+      } catch (err) {
+        status.textContent = "マイクが使えません。ブラウザ設定を確認してください";
+      }
+    }
+
+    function stop() {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+
+      if (sourceNode) {
+        sourceNode.disconnect();
+        sourceNode = null;
+      }
+
+      if (mediaStream) {
+        mediaStream.getTracks().forEach((track) => track.stop());
+        mediaStream = null;
+      }
+
+      if (audioContext) {
+        audioContext.close();
+        audioContext = null;
+      }
+
+      analyser = null;
+      dataArray = null;
+      happyUntil = 0;
+      updateMeter(0);
+      setHappy(false);
+      status.textContent = "停止中。再開するには「開始」を押してください";
+    }
+
+    startBtn.addEventListener("click", start);
+    stopBtn.addEventListener("click", stop);
+
+    window.addEventListener("beforeunload", stop);
+  </script>
+</body>
+</html>
